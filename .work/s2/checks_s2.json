@@ -1,0 +1,80 @@
+{
+ "consumption_daily": {
+  "rows": 73050,
+  "materials": 50,
+  "days": 1461,
+  "from": "2022-01-01",
+  "to": "2025-12-31",
+  "duplicateMaterialDays": 0,
+  "negativeValues": 0,
+  "zeroValueMaterialDays": 0,
+  "unitsPerMaterial": 1,
+  "unitsInScope": [
+   "EA",
+   "L",
+   "SET"
+  ],
+  "totalByUnitAndYearMatchesSource": {
+   "EA 2022": 4882742,
+   "EA 2023": 5223601,
+   "EA 2024": 5615147,
+   "EA 2025": 6008162,
+   "L 2022": 212492,
+   "L 2023": 227422,
+   "L 2024": 244892,
+   "L 2025": 261870,
+   "SET 2022": 212506,
+   "SET 2023": 228054,
+   "SET 2024": 245041,
+   "SET 2025": 262406
+  },
+  "grandTotalMixedUnits_notPublished": 23624335
+ },
+ "shutdown_calendar": {
+  "days": 1826,
+  "from": "2022-01-01",
+  "to": "2026-12-31",
+  "groups": 12,
+  "dateGroupRowsInSql": 21912,
+  "duplicateDateGroupRows": 0,
+  "shutdownEvents": 10,
+  "shutdownDays": 122,
+  "overlappingEvents": 0,
+  "gapsInsideAnEvent": 0,
+  "shutdownFlagIdenticalAcrossGroups": true,
+  "plannedMaintenanceQtyTotal": 48220,
+  "plannedMaintenanceLines": 736,
+  "maintenanceLinesHistory": 589,
+  "maintenanceLinesFuture2026": 147,
+  "negativeQty": 0,
+  "seasonRowsMonthGroup": 720,
+  "seasonIndexRange": [
+   0.8473,
+   1.2498
+  ],
+  "missingSeasonIndex": 0,
+  "seasonConstantWithinMonth": true
+ },
+ "plan_vs_actual": {
+  "rows": 687,
+  "months": 24,
+  "from": "2024-01",
+  "to": "2025-12",
+  "duplicateKeys": 0,
+  "nullValues": 0,
+  "negativeValues": 0,
+  "zeroPlanRows": 75,
+  "zeroPlanRowsWithActualSpend": 75,
+  "zeroPlanRowsAllShutdownDriven": true,
+  "varianceEqualsPlanMinusPo": true,
+  "totals": {
+   "planValueInr": 77031425398.67,
+   "actualPoValueInr": 76628592013.08,
+   "actualGrValueInr": 77233003376.92,
+   "varianceInr": 402833385.59,
+   "variancePct": 0.52
+  },
+  "sourceTotalsMatch": true,
+  "unitNote": "INR only; uom on each row is the unit of the material group and is not used in any sum"
+ }
+}
