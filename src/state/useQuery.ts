@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NO_FILTERS, type Filters } from '../lib/select';
 
-export type ViewId = 'health' | 'reorder' | 'plan';
-export const VIEWS: ViewId[] = ['health', 'reorder', 'plan'];
+export type ViewId = 'health' | 'reorder' | 'plan' | 'consumption' | 'forecast' | 'backtest';
+export const VIEWS: ViewId[] = ['health', 'reorder', 'plan', 'consumption', 'forecast', 'backtest'];
 
-export interface QueryState { view: ViewId; filters: Filters; params: URLSearchParams }
+/** Per-screen selection kept in the URL: material (or unit:EA), horizon in days, date range preset. */
+export interface Selection { mat: string; h: string; range: string }
+
+export interface QueryState { view: ViewId; filters: Filters; sel: Selection; params: URLSearchParams }
 
 function read(): QueryState {
   const p = new URLSearchParams(window.location.search);
@@ -18,6 +21,7 @@ function read(): QueryState {
       from: p.get('from') ?? NO_FILTERS.from,
       to: p.get('to') ?? NO_FILTERS.to,
     },
+    sel: { mat: p.get('mat') ?? '', h: p.get('h') ?? '365', range: p.get('range') ?? '1y' },
     params: p,
   };
 }

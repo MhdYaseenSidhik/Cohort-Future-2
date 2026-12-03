@@ -8,6 +8,9 @@ import { useDataset } from './data/useDataset';
 import { EXPECTED_SCHEMA_VERSION } from './data/types';
 import { useQuery } from './state/useQuery';
 import { useTheme } from './state/useTheme';
+import { BacktestView } from './views/BacktestView';
+import { ConsumptionView } from './views/ConsumptionView';
+import { ForecastView } from './views/ForecastView';
 import { HealthView } from './views/HealthView';
 import { PlanView } from './views/PlanView';
 import { ReorderView } from './views/ReorderView';
@@ -15,7 +18,7 @@ import { ReorderView } from './views/ReorderView';
 const CLEAR = { type: '', group: '', crit: '', from: '', to: '' };
 
 export default function App() {
-  const { view, filters, update } = useQuery();
+  const { view, filters, sel, update } = useQuery();
   const { theme, toggle } = useTheme();
   const manifest = useDataset('manifest');
   const mats = useDataset('materials');
@@ -44,11 +47,14 @@ export default function App() {
             types={types}
             groups={groups}
             months={months}
-            apply={{ dims: true, crit: view !== 'plan', months: view !== 'reorder' }}
+            apply={{ dims: true, crit: view !== 'plan', months: ['health', 'plan'].includes(view) }}
             onChange={update}
           />
           {view === 'health' && <HealthView filters={filters} plant={plant} theme={theme} />}
           {view === 'reorder' && <ReorderView filters={filters} onClear={() => update(CLEAR)} />}
+          {view === 'consumption' && <ConsumptionView filters={filters} sel={sel} setSel={update} theme={theme} onClear={() => update(CLEAR)} />}
+          {view === 'forecast' && <ForecastView filters={filters} sel={sel} setSel={update} theme={theme} onClear={() => update(CLEAR)} />}
+          {view === 'backtest' && <BacktestView filters={filters} sel={sel} setSel={update} theme={theme} onClear={() => update(CLEAR)} />}
           {view === 'plan' && <PlanView filters={filters} theme={theme} onClear={() => update(CLEAR)} />}
         </div>
       )}
