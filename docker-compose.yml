@@ -1,0 +1,8 @@
+services:
+  dashboard:
+    build:
+      context: .
+      args:
+        PAGES_BASE: /
+    ports:
+      - "${PORT:-8080}:80"
