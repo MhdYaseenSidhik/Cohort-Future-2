@@ -20,9 +20,17 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
   --space-12: 48px;
+  --space-20: 80px;
+  --size-48: 192px;
+  --size-64: 256px;
+  --size-72: 288px;
+  --size-80: 320px;
+  --table-max: 560px;
 
   /* control heights */
   --control-sm: 32px;
@@ -51,7 +59,7 @@
   --c-border: 15 23 42;            /* used at 12% alpha */
   --c-text: 15 23 42;
   --c-text-2: 71 85 105;
-  --c-text-3: 100 116 139;
+  --c-text-3: 90 104 124;
   --c-accent: 67 56 202;
   --c-accent-fg: 255 255 255;
   --c-accent-soft: 238 240 255;
