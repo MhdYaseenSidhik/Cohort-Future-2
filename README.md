@@ -42,4 +42,4 @@ Configuration comes from environment variables only (see `.env.example`): `PAGES
 
 ## Workflow
 
-Work is delivered through pull requests into `main`. CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every PR.
+Work is delivered through pull requests into `main`. The CI workflow is kept as `docs/ci.yml.template` (typecheck, tests, build). The GitHub connection used by the agents cannot push files under `.github/workflows/`, so the repository owner must copy it to `.github/workflows/ci.yml` once.
