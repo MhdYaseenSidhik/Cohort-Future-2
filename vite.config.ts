@@ -1,14 +1,10 @@
-/// <reference types="vitest" />
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
-// PAGES_BASE is set to /<repo>/ for the GitHub Pages build; local dev uses '/'.
+// Base path comes from the environment so local dev works at "/" and Pages builds at "/Cohort-Future-2/".
 export default defineConfig({
   base: process.env.PAGES_BASE || '/',
   plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: ['./src/test-setup.ts'],
-  },
+  build: { chunkSizeWarningLimit: 1200 },
+  test: { environment: 'jsdom', globals: true, setupFiles: ['./src/test-setup.ts'] },
 });
