@@ -1,0 +1,65 @@
+{
+ "schemaVersion": 4,
+ "generatedAt": "2026-12-03T11:26:10Z",
+ "asOf": "2025-12-31",
+ "disclaimer": "Simulated POC figure. Not actual Vedanta or Hindustan Zinc performance and not a claim of realised savings.",
+ "plantId": "HZL_DEMO_01",
+ "materialTypes": [
+  "ZSPR",
+  "ZSPN"
+ ],
+ "backcastIncluded": false,
+ "slice": "inventory-health-kpis-reorder",
+ "files": [
+  {
+   "name": "materials.json",
+   "rows": 50,
+   "source": {
+    "integrationId": "6b098812984d26076b4cfd84",
+    "syncId": "061566a9-b9ac-4842-9e41-66f3935d910c",
+    "assetId": "6b115120ea482f3b9ef01e58",
+    "sql": "SELECT ic.material_id, ic.plant_id, dm.material_description AS description, dm.material_group, dm.material_type, g.base_uom AS uom, dm.criticality, ic.abc_class, ic.xyz_class, ic.movement_class, ic.inventory_status, SUM(ic.available_qty) AS available_qty, SUM(ic.inventory_value_inr) AS value_inr, MAX(ic.days_on_hand) AS days_on_hand, MAX(ic.days_since_last_consumption) AS days_since_last_consumption, MAX(ic.safety_stock_qty) AS safety_stock_qty, MAX(ic.reorder_point_qty) AS reorder_point_qty, MAX(ic.max_stock_qty) AS max_stock_qty, MAX(ic.trailing_12m_demand_qty) AS trailing_12m_demand_qty, to_char(MAX(ic.as_of_date),'YYYY-MM-DD') AS as_of_date FROM public.inventory_classification ic JOIN public.dim_material dm ON dm.material_id = ic.material_id JOIN public.ref_material_group g ON g.material_group = dm.material_group WHERE ic.plant_id = 'HZL_DEMO_01' AND dm.material_type IN ('ZSPR','ZSPN') GROUP BY ic.material_id, ic.plant_id, dm.material_description, dm.material_group, dm.material_type, g.base_uom, dm.criticality, ic.abc_class, ic.xyz_class, ic.movement_class, ic.inventory_status ORDER BY ic.material_id"
+   },
+   "generatedAt": "2026-12-03T11:26:10Z",
+   "bytes": 23862
+  },
+  {
+   "name": "stock_health.json",
+   "rows": 6,
+   "source": {
+    "integrationId": "6b098812984d26076b4cfd84",
+    "syncId": "061566a9-b9ac-4842-9e41-66f3935d910c",
+    "assetId": "6b115120ea482f3b9ef01e58",
+    "sql": "SELECT ic.material_id, ic.plant_id, dm.material_description AS description, dm.material_group, dm.material_type, g.base_uom AS uom, dm.criticality, ic.abc_class, ic.xyz_class, ic.movement_class, ic.inventory_status, SUM(ic.available_qty) AS available_qty, SUM(ic.inventory_value_inr) AS value_inr, MAX(ic.days_on_hand) AS days_on_hand, MAX(ic.days_since_last_consumption) AS days_since_last_consumption, MAX(ic.safety_stock_qty) AS safety_stock_qty, MAX(ic.reorder_point_qty) AS reorder_point_qty, MAX(ic.max_stock_qty) AS max_stock_qty, MAX(ic.trailing_12m_demand_qty) AS trailing_12m_demand_qty, to_char(MAX(ic.as_of_date),'YYYY-MM-DD') AS as_of_date FROM public.inventory_classification ic JOIN public.dim_material dm ON dm.material_id = ic.material_id JOIN public.ref_material_group g ON g.material_group = dm.material_group WHERE ic.plant_id = 'HZL_DEMO_01' AND dm.material_type IN ('ZSPR','ZSPN') GROUP BY ic.material_id, ic.plant_id, dm.material_description, dm.material_group, dm.material_type, g.base_uom, dm.criticality, ic.abc_class, ic.xyz_class, ic.movement_class, ic.inventory_status ORDER BY ic.material_id",
+    "also": "kpis.json (slow/non-moving/obsolete value and share)"
+   },
+   "generatedAt": "2026-12-03T11:26:10Z",
+   "bytes": 7881
+  },
+  {
+   "name": "kpis.json",
+   "rows": 2092,
+   "source": {
+    "integrationId": "6b098812984d26076b4cfd84",
+    "syncId": "e5f7c8db-08b3-4275-b215-18c84e05b08f",
+    "assetId": "6b0d84ea0cfd49bd705dd398",
+    "sql": "SELECT posting_month AS month, plant_id, kpi_code, kpi_value, kpi_uom, scenario_label AS scenario FROM public.inventory_kpi_monthly WHERE plant_id IN ('HZL_DEMO_01','ALL_PLANTS') ORDER BY posting_month, plant_id, kpi_code, scenario_label"
+   },
+   "generatedAt": "2026-12-03T11:26:10Z",
+   "bytes": 299505
+  },
+  {
+   "name": "reorder.json",
+   "rows": 18,
+   "source": {
+    "integrationId": "6b098812984d26076b4cfd84",
+    "syncId": "a2ac5633-1148-4a38-98f1-18ceec139e9b",
+    "assetId": "6b11513dea482f3b9ef01e59",
+    "sql": "SELECT r.recommendation_id, r.material_id, r.plant_id, dm.material_group, dm.material_type, g.base_uom AS uom, dm.criticality, r.priority, to_char(r.recommended_pr_date,'YYYY-MM-DD') AS recommended_pr_date, r.recommended_qty, r.estimated_value_inr, r.available_qty, r.open_pr_qty, r.open_po_qty, r.safety_stock_qty, r.reorder_point_qty, r.recommendation_reason AS reason, r.shutdown_id, to_char(r.as_of_date,'YYYY-MM-DD') AS as_of_date FROM public.reorder_recommendation r JOIN public.dim_material dm ON dm.material_id = r.material_id JOIN public.ref_material_group g ON g.material_group = dm.material_group WHERE r.plant_id = 'HZL_DEMO_01' AND dm.material_type IN ('ZSPR','ZSPN') ORDER BY r.recommendation_id"
+   },
+   "generatedAt": "2026-12-03T11:26:10Z",
+   "bytes": 14625
+  }
+ ],
+ "forecast": null
+}
