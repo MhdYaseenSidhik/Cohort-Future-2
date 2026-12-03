@@ -1,6 +1,6 @@
 {
  "schemaVersion": 4,
- "generatedAt": "2026-12-03T11:35:12Z",
+ "generatedAt": "2026-12-03T12:05:00Z",
  "asOf": "2025-12-31",
  "disclaimer": "Simulated POC figure. Not actual Vedanta or Hindustan Zinc performance and not a claim of realised savings.",
  "plantId": "HZL_DEMO_01",
@@ -9,7 +9,7 @@
   "ZSPN"
  ],
  "backcastIncluded": false,
- "slice": "inventory-health-kpis-reorder + consumption-calendar-plan-vs-actual",
+ "slice": "inventory-health-kpis-reorder + consumption-calendar-plan-vs-actual + forecast-backtest",
  "files": [
   {
    "name": "materials.json",
@@ -173,15 +173,115 @@
     "sourceTotalsMatch": true,
     "unitNote": "INR only; uom on each row is the unit of the material group and is not used in any sum"
    }
+  },
+  {
+   "name": "forecast.json",
+   "rows": 18250,
+   "bytes": 466578,
+   "generatedAt": "2026-12-03T12:05:00Z",
+   "source": {
+    "integrationId": "6b098812984d26076b4cfd84",
+    "syncId": "9fb9732d-a0e2-425b-8d36-3868f16f9122",
+    "assetId": "6b1156d9f31ac42cc5affc2b",
+    "sql": "WITH mv AS (SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_001 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262) UNION ALL SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_002 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262) UNION ALL SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_003 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262)), mats AS (SELECT dm.material_id, dm.material_group, dm.material_type FROM public.dim_material dm WHERE dm.material_type IN ('ZSPR','ZSPN') AND dm.material_id IN (SELECT DISTINCT material_id FROM mv)), shut AS (SELECT DISTINCT generate_series(se.planned_start_date, se.planned_end_date, INTERVAL '1 day')::date AS d FROM public.dim_shutdown_event se WHERE se.plant_id = 'HZL_DEMO_01'), maint AS (SELECT fr.material_id, mo.requirement_date AS d, SUM(fr.required_qty) AS q FROM public.fact_maintenance_requirement fr JOIN public.dim_maintenance_order mo ON mo.maintenance_order_id = fr.maintenance_order_id JOIN public.dim_equipment eq ON eq.equipment_id = mo.equipment_id WHERE eq.plant_id = 'HZL_DEMO_01' GROUP BY 1, 2), seas AS (SELECT material_group, calendar_month, AVG(season_factor) AS sf FROM public.seasonality_monthly WHERE plant_id = 'HZL_DEMO_01' GROUP BY 1, 2), days AS (SELECT generate_series(DATE '2026-01-01', DATE '2026-12-31', INTERVAL '1 day')::date AS d) SELECT mats.material_id || '|HZL_DEMO_01' AS series_id, to_char(days.d, 'YYYY-MM-DD') AS ds, CASE WHEN shut.d IS NULL THEN 0 ELSE 1 END AS shutdown_day, COALESCE(maint.q, 0) AS planned_maintenance_qty, COALESCE(seas.sf, 1) AS season_index FROM mats CROSS JOIN days LEFT JOIN shut ON shut.d = days.d LEFT JOIN maint ON maint.material_id = mats.material_id AND maint.d = days.d LEFT JOIN seas ON seas.material_group = mats.material_group AND seas.calendar_month = to_char(days.d, 'YYYY-MM') ORDER BY mats.material_id, days.d"
+   },
+   "derivedFrom": "Context Flow create_forecast output (asset 6b1156d9f31ac42cc5affc2b) for experiment 6b11558bf31ac42cc5affc0b"
+  },
+  {
+   "name": "forecast_holdout.json",
+   "rows": 18250,
+   "bytes": 577632,
+   "generatedAt": "2026-12-03T12:05:00Z",
+   "source": {
+    "integrationId": "6b098812984d26076b4cfd84",
+    "syncId": "cf72b1e2-4619-4f71-95c8-25f02fbb4d65",
+    "assetId": "6b11558bf31ac42cc5affc0b",
+    "sql": "WITH mv AS (SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_001 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262) UNION ALL SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_002 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262) UNION ALL SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_003 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262)), mats AS (SELECT dm.material_id, dm.material_group, dm.material_type FROM public.dim_material dm WHERE dm.material_type IN ('ZSPR','ZSPN') AND dm.material_id IN (SELECT DISTINCT material_id FROM mv)), shut AS (SELECT DISTINCT generate_series(se.planned_start_date, se.planned_end_date, INTERVAL '1 day')::date AS d FROM public.dim_shutdown_event se WHERE se.plant_id = 'HZL_DEMO_01'), maint AS (SELECT fr.material_id, mo.requirement_date AS d, SUM(fr.required_qty) AS q FROM public.fact_maintenance_requirement fr JOIN public.dim_maintenance_order mo ON mo.maintenance_order_id = fr.maintenance_order_id JOIN public.dim_equipment eq ON eq.equipment_id = mo.equipment_id WHERE eq.plant_id = 'HZL_DEMO_01' GROUP BY 1, 2), seas AS (SELECT material_group, calendar_month, AVG(season_factor) AS sf FROM public.seasonality_monthly WHERE plant_id = 'HZL_DEMO_01' GROUP BY 1, 2), days AS (SELECT generate_series(DATE '2022-01-01', DATE '2025-12-31', INTERVAL '1 day')::date AS d), daily AS (SELECT material_id, posting_date, SUM(CASE WHEN movement_type = 261 THEN quantity ELSE -quantity END) AS q FROM mv GROUP BY 1, 2) SELECT mats.material_id || '|HZL_DEMO_01' AS series_id, to_char(days.d, 'YYYY-MM-DD') AS ds, COALESCE(daily.q, 0) AS net_consumption, mats.material_type AS material_type, CASE WHEN shut.d IS NULL THEN 0 ELSE 1 END AS shutdown_day, COALESCE(maint.q, 0) AS planned_maintenance_qty, COALESCE(seas.sf, 1) AS season_index FROM mats CROSS JOIN days LEFT JOIN daily ON daily.material_id = mats.material_id AND daily.posting_date = days.d LEFT JOIN shut ON shut.d = days.d LEFT JOIN maint ON maint.material_id = mats.material_id AND maint.d = days.d LEFT JOIN seas ON seas.material_group = mats.material_group AND seas.calendar_month = to_char(days.d, 'YYYY-MM') ORDER BY mats.material_id, days.d"
+   },
+   "derivedFrom": "Context Flow forecast-evaluation of experiment 6b11558bf31ac42cc5affc0b (held-out 2025-01-01..2025-12-31)"
   }
  ],
- "forecast": null,
+ "forecast": {
+  "experimentId": "6b11558bf31ac42cc5affc0b",
+  "experimentCreatedAt": "2026-12-03T11:42:03.537Z",
+  "problemType": "time_series",
+  "granularity": "day",
+  "predictionLength": 365,
+  "seriesCount": 50,
+  "preset": "fast",
+  "engine": "onprem",
+  "knownCovariateColumns": [
+   "shutdown_day",
+   "planned_maintenance_qty",
+   "season_index"
+  ],
+  "covariateColumns": [
+   "material_type",
+   "shutdown_day",
+   "planned_maintenance_qty",
+   "season_index"
+  ],
+  "targetTransform": "log1p",
+  "trainingAssetId": "6b115494ea482f3b9ef01e5b",
+  "trainingSyncId": "cf72b1e2-4619-4f71-95c8-25f02fbb4d65",
+  "futureAssetId": "6b1154b3ea482f3b9ef01e5c",
+  "futureSyncId": "9fb9732d-a0e2-425b-8d36-3868f16f9122",
+  "bestModel": "WeightedEnsemble",
+  "metric": {
+   "name": "RMSE",
+   "value": 8.699849
+  },
+  "leaderboardTop3": [
+   {
+    "model": "WeightedEnsemble",
+    "metric": 8.699849
+   },
+   {
+    "model": "Naive",
+    "metric": 8.700337
+   },
+   {
+    "model": "ETS",
+    "metric": 12.816601
+   }
+  ],
+  "backtestError": {
+   "mae": 14.741,
+   "wape": 0.041,
+   "totalsWape": {
+    "90": 0.036,
+    "180": 0.035,
+    "365": 0.041
+   },
+   "shutdownDays": {
+    "actualAvg": 38.454,
+    "predictedAvg": 37.41,
+    "wape": 0.03
+   }
+  },
+  "verdict": "not read back (Context Flow returned the experiment too large to read; see verdictReasons)",
+  "verdictReasons": [
+   "WeightedEnsemble beats the Naive baseline by less than 0.001 RMSE, so the model adds almost nothing over carrying the last level forward (model card).",
+   "Context Flow reports feature importance 0 for all four covariates (shutdown_day, planned_maintenance_qty, season_index, material_type).",
+   "Backtest bias is negative: predicted daily mean 343.404 vs actual 357.942 (about -4%).",
+   "Fast preset only; no stronger preset was tried."
+  ],
+  "forecastAssetId": "6b1156d9f31ac42cc5affc2b",
+  "forecastFrom": "2026-01-01",
+  "forecastTo": "2026-12-31",
+  "trainingSql": "WITH mv AS (SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_001 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262) UNION ALL SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_002 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262) UNION ALL SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_003 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262)), mats AS (SELECT dm.material_id, dm.material_group, dm.material_type FROM public.dim_material dm WHERE dm.material_type IN ('ZSPR','ZSPN') AND dm.material_id IN (SELECT DISTINCT material_id FROM mv)), shut AS (SELECT DISTINCT generate_series(se.planned_start_date, se.planned_end_date, INTERVAL '1 day')::date AS d FROM public.dim_shutdown_event se WHERE se.plant_id = 'HZL_DEMO_01'), maint AS (SELECT fr.material_id, mo.requirement_date AS d, SUM(fr.required_qty) AS q FROM public.fact_maintenance_requirement fr JOIN public.dim_maintenance_order mo ON mo.maintenance_order_id = fr.maintenance_order_id JOIN public.dim_equipment eq ON eq.equipment_id = mo.equipment_id WHERE eq.plant_id = 'HZL_DEMO_01' GROUP BY 1, 2), seas AS (SELECT material_group, calendar_month, AVG(season_factor) AS sf FROM public.seasonality_monthly WHERE plant_id = 'HZL_DEMO_01' GROUP BY 1, 2), days AS (SELECT generate_series(DATE '2022-01-01', DATE '2025-12-31', INTERVAL '1 day')::date AS d), daily AS (SELECT material_id, posting_date, SUM(CASE WHEN movement_type = 261 THEN quantity ELSE -quantity END) AS q FROM mv GROUP BY 1, 2) SELECT mats.material_id || '|HZL_DEMO_01' AS series_id, to_char(days.d, 'YYYY-MM-DD') AS ds, COALESCE(daily.q, 0) AS net_consumption, mats.material_type AS material_type, CASE WHEN shut.d IS NULL THEN 0 ELSE 1 END AS shutdown_day, COALESCE(maint.q, 0) AS planned_maintenance_qty, COALESCE(seas.sf, 1) AS season_index FROM mats CROSS JOIN days LEFT JOIN daily ON daily.material_id = mats.material_id AND daily.posting_date = days.d LEFT JOIN shut ON shut.d = days.d LEFT JOIN maint ON maint.material_id = mats.material_id AND maint.d = days.d LEFT JOIN seas ON seas.material_group = mats.material_group AND seas.calendar_month = to_char(days.d, 'YYYY-MM') ORDER BY mats.material_id, days.d",
+  "futureSql": "WITH mv AS (SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_001 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262) UNION ALL SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_002 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262) UNION ALL SELECT material_id, posting_date, movement_type, quantity FROM public.fact_material_movement_part_003 WHERE plant_id = 'HZL_DEMO_01' AND movement_type IN (261, 262)), mats AS (SELECT dm.material_id, dm.material_group, dm.material_type FROM public.dim_material dm WHERE dm.material_type IN ('ZSPR','ZSPN') AND dm.material_id IN (SELECT DISTINCT material_id FROM mv)), shut AS (SELECT DISTINCT generate_series(se.planned_start_date, se.planned_end_date, INTERVAL '1 day')::date AS d FROM public.dim_shutdown_event se WHERE se.plant_id = 'HZL_DEMO_01'), maint AS (SELECT fr.material_id, mo.requirement_date AS d, SUM(fr.required_qty) AS q FROM public.fact_maintenance_requirement fr JOIN public.dim_maintenance_order mo ON mo.maintenance_order_id = fr.maintenance_order_id JOIN public.dim_equipment eq ON eq.equipment_id = mo.equipment_id WHERE eq.plant_id = 'HZL_DEMO_01' GROUP BY 1, 2), seas AS (SELECT material_group, calendar_month, AVG(season_factor) AS sf FROM public.seasonality_monthly WHERE plant_id = 'HZL_DEMO_01' GROUP BY 1, 2), days AS (SELECT generate_series(DATE '2026-01-01', DATE '2026-12-31', INTERVAL '1 day')::date AS d) SELECT mats.material_id || '|HZL_DEMO_01' AS series_id, to_char(days.d, 'YYYY-MM-DD') AS ds, CASE WHEN shut.d IS NULL THEN 0 ELSE 1 END AS shutdown_day, COALESCE(maint.q, 0) AS planned_maintenance_qty, COALESCE(seas.sf, 1) AS season_index FROM mats CROSS JOIN days LEFT JOIN shut ON shut.d = days.d LEFT JOIN maint ON maint.material_id = mats.material_id AND maint.d = days.d LEFT JOIN seas ON seas.material_group = mats.material_group AND seas.calendar_month = to_char(days.d, 'YYYY-MM') ORDER BY mats.material_id, days.d"
+ },
  "dataLimits": [
   "slow-moving, non-moving and obsolete stock are published as 0 in every month for Plant 1 (slice 1).",
   "plan_vs_actual covers 2024-01..2025-12 only; no plan values exist for 2022-2023 or for 2026.",
   "75 of 111 shutdown-driven plan_vs_actual rows have plan value 0 but real PO spend (variance % is null).",
   "Planned shutdowns and maintenance are known to 2026-12-31 (2026 shutdowns SD0049 and SD0050); there are no shutdown dates beyond 2026-12-31.",
   "Planned maintenance exists on 396 dates (736 lines) for 39 materials; most days have none (0).",
-  "Every material has consumption on every day (0 zero-days); demand is therefore continuous, not intermittent."
+  "Every material has consumption on every day (0 zero-days); demand is therefore continuous, not intermittent.",
+  "Forecast: the fast-preset best model (WeightedEnsemble) is statistically almost the same as the Naive baseline and Context Flow gave all covariates importance 0, so the planned shutdown/maintenance/season covariates have no measurable effect on the model; shutdown days are visible only because the history is already low on those days.",
+  "Backtest is for 2025 only (the last 365 days); the model is biased about 4% low (predicted daily mean 343.4 vs actual 357.9).",
+  "Forecast 3/6/12-month totals are per material in its own unit and per unit of measure (EA, L, SET); there is no plant total across units.",
+  "Forecast bounds are 0.1/0.9 quantiles of single days and are never summed; the band is shown per material only."
  ]
 }
