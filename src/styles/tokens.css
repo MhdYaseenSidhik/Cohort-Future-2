@@ -1,0 +1,124 @@
+/*
+  Design tokens — direction: "Stripe-dense, calm" enterprise (neutral slate surfaces, one indigo accent).
+  Components read these variables only (via the Tailwind theme in tailwind.config.js).
+  Colours are space-separated RGB triplets so Tailwind opacity modifiers work.
+*/
+:root {
+  /* type */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --lh-tight: 1.2;
+  --lh-normal: 1.5;
+
+  /* spacing (4px scale) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* control heights */
+  --control-sm: 32px;
+  --control-md: 36px;
+  --control-lg: 40px;
+  --touch: 40px;
+
+  /* radii: two only */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  /* layout */
+  --page-max: 1280px;
+  --page-pad: 24px;
+  --nav-w: 232px;
+
+  /* motion */
+  --motion: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* light palette */
+  --c-bg: 246 247 249;
+  --c-surface: 255 255 255;
+  --c-surface-2: 241 243 246;
+  --c-surface-3: 232 235 240;
+  --c-border: 15 23 42;            /* used at 12% alpha */
+  --c-text: 15 23 42;
+  --c-text-2: 71 85 105;
+  --c-text-3: 100 116 139;
+  --c-accent: 67 56 202;
+  --c-accent-fg: 255 255 255;
+  --c-accent-soft: 238 240 255;
+  --c-success: 4 120 87;
+  --c-success-soft: 220 252 231;
+  --c-warning: 180 83 9;
+  --c-warning-soft: 254 243 199;
+  --c-danger: 185 28 28;
+  --c-danger-soft: 254 226 226;
+  --c-info: 3 105 161;
+  --c-info-soft: 224 242 254;
+  --border-alpha: 0.12;
+
+  /* elevation (3 levels) */
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-2: 0 4px 12px rgb(15 23 42 / 0.08);
+  --shadow-3: 0 12px 32px rgb(15 23 42 / 0.14);
+
+  /* categorical series palette (chart lines/bars) */
+  --s-1: #4338ca;
+  --s-2: #0e7490;
+  --s-3: #b45309;
+  --s-4: #be185d;
+  --s-5: #15803d;
+  --s-6: #6d28d9;
+  --chart-grid: rgb(15 23 42 / 0.08);
+  --chart-axis: #64748b;
+  --chart-band: rgb(67 56 202 / 0.14);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --c-bg: 9 12 20;
+  --c-surface: 17 22 33;
+  --c-surface-2: 24 31 45;
+  --c-surface-3: 33 42 59;
+  --c-border: 226 232 240;
+  --c-text: 241 245 249;
+  --c-text-2: 176 188 205;
+  --c-text-3: 138 152 172;
+  --c-accent: 129 140 248;
+  --c-accent-fg: 12 14 30;
+  --c-accent-soft: 30 33 68;
+  --c-success: 74 222 128;
+  --c-success-soft: 12 54 34;
+  --c-warning: 251 191 36;
+  --c-warning-soft: 64 44 8;
+  --c-danger: 248 113 113;
+  --c-danger-soft: 69 20 24;
+  --c-info: 56 189 248;
+  --c-info-soft: 10 46 66;
+  --border-alpha: 0.14;
+  --shadow-1: 0 0 0 rgb(0 0 0 / 0);
+  --shadow-2: 0 0 0 rgb(0 0 0 / 0);
+  --shadow-3: 0 12px 32px rgb(0 0 0 / 0.5);
+  --s-1: #a5b4fc;
+  --s-2: #67e8f9;
+  --s-3: #fbbf24;
+  --s-4: #f9a8d4;
+  --s-5: #86efac;
+  --s-6: #c4b5fd;
+  --chart-grid: rgb(226 232 240 / 0.1);
+  --chart-axis: #94a3b8;
+  --chart-band: rgb(129 140 248 / 0.2);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0ms; }
+}
