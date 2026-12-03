@@ -10,6 +10,27 @@ export interface ManifestFile {
   bytes: number;
   generatedAt?: string;
 }
+export interface ManifestForecast {
+  experimentId: string;
+  preset: string;
+  engine: string;
+  bestModel: string;
+  granularity: string;
+  predictionLength: number;
+  seriesCount: number;
+  forecastFrom: string;
+  forecastTo: string;
+  knownCovariateColumns: string[];
+  metric: { name: string; value: number };
+  leaderboardTop3: { model: string; metric: number }[];
+  backtestError: {
+    mae: number;
+    wape: number;
+    totalsWape: { '90': number; '180': number; '365': number };
+    shutdownDays: { actualAvg: number; predictedAvg: number; wape: number };
+  };
+  verdictReasons: string[];
+}
 export interface Manifest {
   schemaVersion: number | string;
   generatedAt: string;
@@ -18,6 +39,7 @@ export interface Manifest {
   plantId: string;
   materialTypes: string[];
   files: ManifestFile[];
+  forecast?: ManifestForecast;
 }
 
 export interface Material {
@@ -140,6 +162,8 @@ export interface PlanFile {
   rows: PlanRow[];
 }
 
+import type { ConsumptionFile, ForecastFile, HoldoutFile, ShutdownCalendarFile } from './seriesTypes';
+
 export interface DatasetMap {
   'manifest': Manifest;
   'materials': MaterialsFile;
@@ -147,6 +171,10 @@ export interface DatasetMap {
   'kpis': KpisFile;
   'reorder': ReorderFile;
   'plan_vs_actual': PlanFile;
+  'consumption_daily': ConsumptionFile;
+  'shutdown_calendar': ShutdownCalendarFile;
+  'forecast': ForecastFile;
+  'forecast_holdout': HoldoutFile;
 }
 export type DatasetName = keyof DatasetMap;
 

@@ -18,5 +18,8 @@ export function chartColors() {
     font: cssVar('--font-sans'),
     success: rgbVar('--c-success'),
     danger: rgbVar('--c-danger'),
+    warning: rgbVar('--c-warning'),
+    warningSoft: rgbVar('--c-warning', 0.16),
+    band: cssVar('--chart-band'),
   };
 }

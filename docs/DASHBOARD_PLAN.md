@@ -41,8 +41,14 @@ Binding: `plan_vs_actual.json` (`rows`, `monthly`, `totals`). INR only (the file
 - Shutdown-driven spend panel: filtered rows with `shutdownDriven`; rows where plan = 0 and PO > 0 are reported as "unplanned shutdown spend" (INR), never as a 100% overrun (SCHEMA flag).
 - GAP note: plan exists for 2024-01..2025-12 only.
 
-## Not in this slice
-Daily consumption, daily forecast (3/6/12 months), backtest (`consumption_daily.json`, `forecast.json`, `forecast_holdout.json`, `shutdown_calendar.json`) belong to DASH-2. The navigation shows them as disabled "Next release" entries so the shell is stable; nothing is mocked.
+## 4. Daily consumption (`view=consumption`)
+Binding: `consumption_daily.json.materials[i].netConsumption[k]` (date = `from` + k days), `shutdown_calendar.json.shutdowns`. Material picker lists every material plus "All <unit> materials" (summed only within one unit). Date range: last 90 days, last 12 months, all 4 years (URL `range`). Chart: daily line, 7-day and 30-day trailing averages, planned shutdown periods shaded and labelled with their id, zoom slider. Monthly totals chart and table (partial months flagged). Unit shown on every figure.
+
+## 5. Demand forecast (`view=forecast`)
+Binding: `forecast.json` (`available`, `horizons`, `totals`, `byUom`, `materials[i].predicted|lower|upper`, `plannedShutdownEvents`), last 90 days of `consumption_daily.json`, model facts from `manifest.json.forecast`. Horizon selector 3 / 6 / 12 months = 90 / 180 / 365 days (URL `h`). Per-unit Plant 1 cards read the `totals` rows (sum of rows per unit; no cross-unit total). Daily chart: 90 days of actuals then forecast days to the horizon, band (10th-90th percentile) for a single material only, shutdown days shaded, dates and horizon in the subtitle. Monthly forecast totals (partial month flagged), per-material totals table (3 / 6 / 12 months and the shutdown-day quantity), model card with the backtest errors and the caveats. `available` false shows `reason` and no chart.
+
+## 6. Forecast accuracy, backtest (`view=backtest`)
+Binding: `forecast_holdout.json` (`materials[i].actual|predicted|lower|upper`, `shutdownFlag`, `shutdownDays`). Labelled "Backtest, not a forecast" on the page, chart and tables. Accuracy tiles (WAPE per day and on the 90 / 180 / 365-day totals) and a shutdown-days versus other-days table are recomputed from the held-out series of the selection, within one unit. Actual versus predicted chart with band for one material, shutdown days shaded, actual and predicted monthly totals.
 
 ## GAPS
 - Slow-moving, non-moving and obsolete stock are 0 in every month for Plant 1; no material-level split exists, no quantity for these classes.
@@ -50,3 +56,5 @@ Daily consumption, daily forecast (3/6/12 months), backtest (`consumption_daily.
 - No stockout alerts: `STOCKOUT_LINES` = 0; the shortage signal comes from `inventoryStatus` and reorders.
 - Plan values missing outside 2024-01..2025-12.
 - No `dims.json` or `inventory_summary.json` exists in this data contract; the equivalent summaries are computed from `materials.json` / `stock_health.json`.
+- Forecast bounds are never added; a unit or filtered total has no band.
+- The forecast model gave the shutdown/maintenance/season inputs zero importance (manifest verdict), so the shaded shutdown days are marked but do not measurably change the forecast.
